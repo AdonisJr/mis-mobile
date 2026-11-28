@@ -1,3 +1,5 @@
+import type { MobileChild } from '@/types/children';
+
 export type NamedRef = { id: number; name: string };
 
 export type ApiUser = { id: number; name: string; email: string | null; roles: string[] };
@@ -13,13 +15,17 @@ export type MobileStudent = {
   school_year: NamedRef | null;
 };
 
-export type LoginResponse = {
-  token: string;
+export type MobileRole = 'student' | 'parent';
+
+export type SessionBody = {
   user: ApiUser;
-  student: MobileStudent;
+  student: MobileStudent | null;
   must_change_password: boolean;
+  children?: MobileChild[];
 };
 
-export type MeResponse = { student: MobileStudent; must_change_password: boolean };
+export type LoginResponse = SessionBody & { token: string };
+
+export type MeResponse = SessionBody;
 
 export type ApiErrorBody = { message?: string; errors?: Record<string, string[]> };

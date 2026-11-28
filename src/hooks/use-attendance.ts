@@ -18,7 +18,7 @@ function shiftMonth(month: string, offset: number): string {
   return `${shiftedYear}-${shiftedMonth}`;
 }
 
-export function useAttendance() {
+export function useAttendance(studentId: number | null) {
   const [attendance, setAttendance] = useState<AttendanceMonthResponse | null>(null);
   const [currentMonth, setCurrentMonth] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function useAttendance() {
 
     async function loadAttendance() {
       try {
-        const monthResponse = await fetchAttendanceMonth(loadRequest.month);
+        const monthResponse = await fetchAttendanceMonth(studentId, loadRequest.month);
         if (isCancelled) return;
         setAttendance(monthResponse);
         setErrorMessage(null);
@@ -48,7 +48,7 @@ export function useAttendance() {
     return () => {
       isCancelled = true;
     };
-  }, [loadRequest]);
+  }, [loadRequest, studentId]);
 
   const selectedMonth = loadRequest.month ?? attendance?.month ?? null;
   const canSelectNextMonth =

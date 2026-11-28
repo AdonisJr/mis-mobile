@@ -6,11 +6,11 @@ import type { LoginResponse, MeResponse } from '@/types/auth';
 const MOBILE_PATH = '/mis/mobile';
 const DEVICE_NAME_FALLBACK = 'mis-mobile';
 
-export function loginStudent(lrn: string, password: string): Promise<LoginResponse> {
+export function loginMobileUser(username: string, password: string): Promise<LoginResponse> {
   const deviceName = Device.modelName ?? DEVICE_NAME_FALLBACK;
   return requestJson<LoginResponse>(`${MOBILE_PATH}/login`, {
     method: 'POST',
-    body: JSON.stringify({ lrn, password, device_name: deviceName }),
+    body: JSON.stringify({ username, password, device_name: deviceName }),
   });
 }
 
@@ -29,6 +29,6 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   });
 }
 
-export function logoutStudent(): Promise<void> {
+export function logoutMobileUser(): Promise<void> {
   return requestJson<void>(`${MOBILE_PATH}/logout`, { method: 'POST' });
 }

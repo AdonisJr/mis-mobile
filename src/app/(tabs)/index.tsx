@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { countRecordedDays } from '@/components/attendance-summary-block';
 import { HomeGradesCard } from '@/components/home-grades-card';
 import { HomeMonthCard } from '@/components/home-month-card';
+import { ChildSelectionStatus } from '@/components/child-selection-status';
+import { ChildSwitcher } from '@/components/child-switcher';
 import { HomeTodayCard } from '@/components/home-today-card';
 import { StatusMessage } from '@/components/status-message';
 import { ThemedView } from '@/components/themed-view';
@@ -12,10 +14,12 @@ import { Avatar } from '@/components/ui/avatar';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAttendance } from '@/hooks/use-attendance';
+import { useChildren } from '@/hooks/use-children';
 import { useGrades } from '@/hooks/use-grades';
-import { useProfile } from '@/hooks/use-profile';
+import { useProfile, type ProfileState } from '@/hooks/use-profile';
 import type { AttendanceMonthResponse } from '@/types/attendance';
-import type { MobileStudent } from '@/types/auth';
+import type { ApiUser, MobileStudent } from '@/types/auth';
+import type { MobileChild } from '@/types/children';
 
 const HOME_EMPTY_MESSAGE = 'Nothing to show yet. Attendance and grades will appear here.';
 const HOME_GREETING_FALLBACK = 'Hi there';
@@ -23,8 +27,16 @@ const HOME_SUBTITLE = 'Here is your day at school.';
 // a non-breaking space keeps the greeting line at its final height while the profile loads
 const HOME_GREETING_PLACEHOLDER = '\u00a0';
 
-function formatGreeting(student: MobileStudent | null): string {
-  return student ? `Hi, ${student.first_name}` : HOME_GREETING_FALLBACK;
+function formatGreeting(student: MobileStudent | null, user: ApiUser | null): string {
+  if (student) return `Hi, ${student.first_name}`;
+  if (!user) return HOME_GREETING_FALLBACK;
+  const [firstName] = user.name.trim().split(/\s+/);
+  return `Hi, ${firstName}`;
+}
+
+function formatHomeSubtitle(selectedChild: MobileChild | null): string {
+  if (!selectedChild) return HOME_SUBTITLE;
+  return `Here is ${selectedChild.first_name}'s day at school.`;
 }
 
 function hasAttendanceData(attendance: AttendanceMonthResponse | null): boolean {
@@ -33,8 +45,31 @@ function hasAttendanceData(attendance: AttendanceMonthResponse | null): boolean 
 
 export default function HomeScreen() {
   const profile = useProfile();
-  const attendance = useAttendance();
-  const grades = useGrades();
+  const childSelection = useChildren();
+
+  if (!childSelection.isReady) return <ChildSelectionStatus selection={childSelection} />;
+
+  return (
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        {childSelection.isParent ? (
+          <ChildSwitcher
+            linkedChildren={childSelection.linkedChildren}
+            selectedId={childSelection.selectedChild?.id ?? null}
+            onSelect={childSelection.selectChild}
+          />
+        ) : null}
+        <HomeContent key={childSelection.selectionKey} profile={profile} />
+      </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+function HomeContent({ profile }: { profile: ProfileState }) {
+  const childSelection = useChildren();
+  const studentId = childSelection.selectedChild?.id ?? null;
+  const attendance = useAttendance(studentId);
+  const grades = useGrades(studentId);
 
   function retryFailedSources() {
     if (attendance.errorMessage) attendance.reload();
@@ -42,6 +77,7 @@ export default function HomeScreen() {
   }
 
   function refreshHome() {
+    childSelection.refresh();
     attendance.refresh();
     grades.refresh();
   }
@@ -66,30 +102,26 @@ export default function HomeScreen() {
     );
   }
 
-  const { student } = profile;
+  const { student, user } = profile;
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          refreshControl={
-            <RefreshControl
-              refreshing={attendance.isRefreshing || grades.isRefreshing}
-              onRefresh={refreshHome}
-            />
-          }>
-          <ScreenHeader
-            title={profile.isLoading ? HOME_GREETING_PLACEHOLDER : formatGreeting(student)}
-            subtitle={HOME_SUBTITLE}
-            trailing={
-              student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null
-            }
-          />
-          {renderHomeBody()}
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
+    <ScrollView
+      contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          refreshing={attendance.isRefreshing || grades.isRefreshing}
+          onRefresh={refreshHome}
+        />
+      }>
+      <ScreenHeader
+        title={profile.isLoading ? HOME_GREETING_PLACEHOLDER : formatGreeting(student, user)}
+        subtitle={formatHomeSubtitle(childSelection.selectedChild)}
+        trailing={
+          student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null
+        }
+      />
+      {renderHomeBody()}
+    </ScrollView>
   );
 }
 
