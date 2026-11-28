@@ -1,4 +1,4 @@
-import { requestJson } from '@/api/client';
+import { buildQueryString, requestJson } from '@/api/client';
 import type { GradesPayload, GradesResponse } from '@/types/grades';
 
 function toGradesResponse(payload: GradesPayload): GradesResponse {
@@ -10,8 +10,11 @@ function toGradesResponse(payload: GradesPayload): GradesResponse {
   };
 }
 
-export async function fetchGrades(schoolYearId: number | null): Promise<GradesResponse> {
-  const query = schoolYearId === null ? '' : `?school_year_id=${schoolYearId}`;
+export async function fetchGrades(
+  studentId: number | null,
+  schoolYearId: number | null,
+): Promise<GradesResponse> {
+  const query = buildQueryString({ student_id: studentId, school_year_id: schoolYearId });
   const payload = await requestJson<GradesPayload>(`/mis/mobile/grades${query}`, { method: 'GET' });
   return toGradesResponse(payload);
 }

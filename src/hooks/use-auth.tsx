@@ -2,21 +2,25 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 
 import { ApiError, configureSessionHandlers, setAuthToken } from '@/api/client';
-import { changePassword as changeStudentPassword, fetchMe, loginStudent, logoutStudent } from '@/api/mobile-auth';
+import { changePassword as changeMobilePassword, fetchMe, loginMobileUser, logoutMobileUser } from '@/api/mobile-auth';
+import type { ApiUser, MobileRole, SessionBody } from '@/types/auth';
 
 const TOKEN_STORAGE_KEY = 'mis.auth-token';
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_FOUND = 404;
+const PARENT_ROLE = 'parent';
 
-type AuthSession = { mustChangePassword: boolean };
+type AuthSession = { mustChangePassword: boolean; role: MobileRole | null };
 
 type AuthContextValue = {
   isRestoring: boolean;
   isSignedIn: boolean;
   mustChangePassword: boolean;
-  signIn: (lrn: string, password: string) => Promise<void>;
+  role: MobileRole | null;
+  signIn: (username: string, password: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
+  reloadSession: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -36,6 +40,14 @@ async function readStoredToken(): Promise<string | null> {
   return SecureStore.getItemAsync(TOKEN_STORAGE_KEY).catch(() => null);
 }
 
+function resolveMobileRole(user: ApiUser): MobileRole {
+  return user.roles.includes(PARENT_ROLE) ? 'parent' : 'student';
+}
+
+function toAuthSession(sessionBody: SessionBody): AuthSession {
+  return { mustChangePassword: sessionBody.must_change_password, role: resolveMobileRole(sessionBody.user) };
+}
+
 async function loadStoredSession(): Promise<AuthSession | null> {
   const storedToken = await readStoredToken();
   if (!storedToken) return null;
@@ -43,9 +55,10 @@ async function loadStoredSession(): Promise<AuthSession | null> {
   setAuthToken(storedToken);
   try {
     const meResponse = await fetchMe();
-    return { mustChangePassword: meResponse.must_change_password };
+    return toAuthSession(meResponse);
   } catch (error) {
-    if (!isRejectedSession(error)) return { mustChangePassword: false };
+    // offline restore keeps the session; the role stays unknown until /me answers
+    if (!isRejectedSession(error)) return { mustChangePassword: false, role: null };
     await clearStoredSession();
     return null;
   }
@@ -63,7 +76,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         setSession(null);
       },
       onPasswordChangeRequired: () => {
-        setSession((current) => current && { mustChangePassword: true });
+        setSession((current) => current && { ...current, mustChangePassword: true });
       },
     });
 
@@ -80,23 +93,27 @@ export function AuthProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  async function signIn(lrn: string, password: string) {
-    const loginResponse = await loginStudent(lrn, password);
+  async function signIn(username: string, password: string) {
+    const loginResponse = await loginMobileUser(username, password);
     setAuthToken(loginResponse.token);
     await SecureStore.setItemAsync(TOKEN_STORAGE_KEY, loginResponse.token);
-    setSession({ mustChangePassword: loginResponse.must_change_password });
+    setSession(toAuthSession(loginResponse));
   }
 
   async function changePassword(currentPassword: string, newPassword: string) {
-    await changeStudentPassword(currentPassword, newPassword);
-    setSession({ mustChangePassword: false });
+    await changeMobilePassword(currentPassword, newPassword);
+    setSession((current) => current && { ...current, mustChangePassword: false });
   }
 
   async function signOut() {
     // logout must always succeed locally, even when the token is already revoked or the network is down
-    await logoutStudent().catch(() => undefined);
+    await logoutMobileUser().catch(() => undefined);
     await clearStoredSession();
     setSession(null);
+  }
+
+  async function reloadSession() {
+    setSession(await loadStoredSession());
   }
 
   return (
@@ -105,9 +122,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
         isRestoring,
         isSignedIn: session !== null,
         mustChangePassword: session?.mustChangePassword ?? false,
+        role: session?.role ?? null,
         signIn,
         changePassword,
         signOut,
+        reloadSession,
       }}>
       {children}
     </AuthContext.Provider>

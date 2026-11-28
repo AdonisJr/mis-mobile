@@ -67,3 +67,12 @@ export function readErrorMessage(error: unknown, fallback: string): string {
   const firstFieldErrors = Object.values(error.body?.errors ?? {})[0];
   return firstFieldErrors?.[0] ?? error.body?.message ?? fallback;
 }
+
+export type QueryParams = Record<string, string | number | null>;
+
+export function buildQueryString(params: QueryParams): string {
+  const queryPairs = Object.entries(params)
+    .filter(([, value]) => value !== null)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  return queryPairs.length === 0 ? '' : `?${queryPairs.join('&')}`;
+}

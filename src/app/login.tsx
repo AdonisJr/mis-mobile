@@ -15,19 +15,19 @@ const LOGIN_FAILED_MESSAGE = 'Could not log in. Check your connection and try ag
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
-  const [lrn, setLrn] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const isIncomplete = lrn.trim() === '' || password === '';
+  const isIncomplete = username.trim() === '' || password === '';
 
   async function submitLogin() {
     if (isIncomplete || isSubmitting) return;
     setIsSubmitting(true);
     setErrorMessage(null);
     try {
-      await signIn(lrn.trim(), password);
+      await signIn(username.trim(), password);
     } catch (error) {
       setErrorMessage(readErrorMessage(error, LOGIN_FAILED_MESSAGE));
       setIsSubmitting(false);
@@ -43,9 +43,9 @@ export default function LoginScreen() {
           <ThemedText type="title">MIS</ThemedText>
           <Card>
             <TextField
-              label="LRN"
-              value={lrn}
-              onChangeText={setLrn}
+              label="LRN or mobile number"
+              value={username}
+              onChangeText={setUsername}
               keyboardType="number-pad"
               autoCapitalize="none"
               autoCorrect={false}

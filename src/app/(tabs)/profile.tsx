@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppearanceSelector } from '@/components/appearance-selector';
+import { DetailRow } from '@/components/detail-row';
+import { ParentProfileBlock } from '@/components/parent-profile-block';
 import { StatusMessage } from '@/components/status-message';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -26,19 +28,8 @@ function formatStudentName(student: MobileStudent): string {
     .join(' ');
 }
 
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.detailRow}>
-      <ThemedText type="small" themeColor="textSecondary">
-        {label}
-      </ThemedText>
-      <ThemedText>{value}</ThemedText>
-    </View>
-  );
-}
-
 export default function ProfileScreen() {
-  const { student, errorMessage, isLoading, reload } = useProfile();
+  const { student, user, linkedChildren, errorMessage, isLoading, reload } = useProfile();
   const { signOut } = useAuth();
   const { preference, saveErrorMessage, setPreference } = useAppearance();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -50,9 +41,11 @@ export default function ProfileScreen() {
 
   function renderProfileBody() {
     if (isLoading) return <ActivityIndicator />;
-    if (errorMessage || !student) {
-      return <StatusMessage message={errorMessage ?? ''} actionLabel="Retry" onAction={reload} />;
+    if (errorMessage) {
+      return <StatusMessage message={errorMessage} actionLabel="Retry" onAction={reload} />;
     }
+    if (!student && user) return <ParentProfileBlock user={user} linkedChildren={linkedChildren} />;
+    if (!student) return <StatusMessage message="" actionLabel="Retry" onAction={reload} />;
     return (
       <Card>
         <DetailRow label="Name" value={formatStudentName(student)} />
@@ -106,8 +99,5 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingHorizontal: Spacing.four,
     paddingBottom: BottomTabInset + Spacing.three,
-  },
-  detailRow: {
-    gap: Spacing.half,
   },
 });

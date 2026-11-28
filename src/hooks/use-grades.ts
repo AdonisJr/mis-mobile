@@ -13,7 +13,7 @@ function hasSubmittedQuarter(row: SubjectGradeRow): boolean {
   return row.quarters.some((quarterGrade) => quarterGrade.grade !== null);
 }
 
-export function useGrades() {
+export function useGrades(studentId: number | null) {
   const [grades, setGrades] = useState<GradesResponse | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,7 +25,7 @@ export function useGrades() {
 
     async function loadGrades() {
       try {
-        const gradesResponse = await fetchGrades(loadRequest.schoolYearId);
+        const gradesResponse = await fetchGrades(studentId, loadRequest.schoolYearId);
         if (isCancelled) return;
         setGrades(gradesResponse);
         setErrorMessage(null);
@@ -41,7 +41,7 @@ export function useGrades() {
     return () => {
       isCancelled = true;
     };
-  }, [loadRequest]);
+  }, [loadRequest, studentId]);
 
   function selectSchoolYear(schoolYearId: number) {
     setIsLoading(true);
