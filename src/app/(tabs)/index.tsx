@@ -8,6 +8,7 @@ import { HomeMonthCard } from '@/components/home-month-card';
 import { ChildSelectionStatus } from '@/components/child-selection-status';
 import { ChildSwitcher } from '@/components/child-switcher';
 import { HomeTodayCard } from '@/components/home-today-card';
+import { NotificationBell } from '@/components/notification-bell';
 import { StatusMessage } from '@/components/status-message';
 import { ThemedView } from '@/components/themed-view';
 import { Avatar } from '@/components/ui/avatar';
@@ -16,6 +17,7 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAttendance } from '@/hooks/use-attendance';
 import { useChildren } from '@/hooks/use-children';
 import { useGrades } from '@/hooks/use-grades';
+import { useNotifications } from '@/hooks/use-notifications';
 import { useProfile, type ProfileState } from '@/hooks/use-profile';
 import type { AttendanceMonthResponse } from '@/types/attendance';
 import type { ApiUser, MobileStudent } from '@/types/auth';
@@ -67,6 +69,7 @@ export default function HomeScreen() {
 
 function HomeContent({ profile }: { profile: ProfileState }) {
   const childSelection = useChildren();
+  const { unreadCount } = useNotifications();
   const studentId = childSelection.selectedChild?.id ?? null;
   const attendance = useAttendance(studentId);
   const grades = useGrades(studentId);
@@ -117,7 +120,10 @@ function HomeContent({ profile }: { profile: ProfileState }) {
         title={profile.isLoading ? HOME_GREETING_PLACEHOLDER : formatGreeting(student, user)}
         subtitle={formatHomeSubtitle(childSelection.selectedChild)}
         trailing={
-          student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null
+          <>
+            {student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null}
+            <NotificationBell unreadCount={unreadCount} onPress={() => router.push('/notifications')} />
+          </>
         }
       />
       {renderHomeBody()}

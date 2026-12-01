@@ -7,8 +7,12 @@ import { Colors } from '@/constants/theme';
 import { AppearanceProvider } from '@/hooks/use-appearance';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { NotificationsProvider } from '@/hooks/use-notifications';
 
 SplashScreen.preventAutoHideAsync();
+
+const SIGNED_IN_SCOPE = 'signed-in';
+const SIGNED_OUT_SCOPE = 'signed-out';
 
 const NAVIGATION_THEMES = {
   light: {
@@ -24,19 +28,23 @@ const NAVIGATION_THEMES = {
 function RootStack() {
   const { isRestoring, isSignedIn, mustChangePassword } = useAuth();
   if (isRestoring) return null;
+  const canUseInbox = isSignedIn && !mustChangePassword;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!isSignedIn}>
-        <Stack.Screen name="login" />
-      </Stack.Protected>
-      <Stack.Protected guard={isSignedIn && !mustChangePassword}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-      <Stack.Protected guard={isSignedIn}>
-        <Stack.Screen name="change-password" />
-      </Stack.Protected>
-    </Stack>
+    <NotificationsProvider key={canUseInbox ? SIGNED_IN_SCOPE : SIGNED_OUT_SCOPE} isEnabled={canUseInbox}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={!isSignedIn}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+        <Stack.Protected guard={canUseInbox}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="notifications" dangerouslySingular />
+        </Stack.Protected>
+        <Stack.Protected guard={isSignedIn}>
+          <Stack.Screen name="change-password" />
+        </Stack.Protected>
+      </Stack>
+    </NotificationsProvider>
   );
 }
 

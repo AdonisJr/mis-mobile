@@ -4,8 +4,10 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/card';
 import { StatusChip, type StatusTone } from '@/components/ui/status-chip';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { AttendanceDay, AttendanceStatus } from '@/types/attendance';
 
+const HIGHLIGHT_BORDER_WIDTH = 2;
 const NO_TIME_TEXT = '\u2014';
 const NOON_HOUR = 12;
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -67,9 +69,22 @@ export function AttendanceTimes({ day }: { day: AttendanceDay }) {
   );
 }
 
-export function AttendanceDayRow({ day }: { day: AttendanceDay }) {
+export function AttendanceDayRow({
+  day,
+  isHighlighted = false,
+}: {
+  day: AttendanceDay;
+  isHighlighted?: boolean;
+}) {
+  const theme = useTheme();
+
   return (
-    <Card style={styles.card}>
+    <Card
+      style={[
+        styles.card,
+        isHighlighted && { borderWidth: HIGHLIGHT_BORDER_WIDTH, borderColor: theme.graphic },
+      ]}
+      accessibilityHint={isHighlighted ? 'Opened from a notification' : undefined}>
       <View style={styles.header}>
         <ThemedText type="smallBold">{formatDayLabel(day.date)}</ThemedText>
         <AttendanceStatusChips day={day} />

@@ -1,9 +1,11 @@
+import { router } from 'expo-router';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChildSelectionStatus } from '@/components/child-selection-status';
 import { ChildSwitcher } from '@/components/child-switcher';
 import { GeneralAverageBlock } from '@/components/general-average-block';
+import { NotificationBell } from '@/components/notification-bell';
 import { SchoolYearPicker } from '@/components/school-year-picker';
 import { StatusMessage } from '@/components/status-message';
 import { SubjectGradeCard } from '@/components/subject-grade-card';
@@ -12,6 +14,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useChildren } from '@/hooks/use-children';
 import { GRADES_EMPTY_MESSAGE, useGrades } from '@/hooks/use-grades';
+import { useNotifications } from '@/hooks/use-notifications';
 
 export default function GradesScreen() {
   const childSelection = useChildren();
@@ -36,6 +39,7 @@ export default function GradesScreen() {
 
 function GradesContent() {
   const childSelection = useChildren();
+  const { unreadCount } = useNotifications();
   const {
     grades,
     errorMessage,
@@ -74,7 +78,10 @@ function GradesContent() {
     <ScrollView
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}>
-      <ScreenHeader title="Grades" subtitle={grades?.school_year?.name}>
+      <ScreenHeader
+        title="Grades"
+        subtitle={grades?.school_year?.name}
+        trailing={<NotificationBell unreadCount={unreadCount} onPress={() => router.push('/notifications')} />}>
         <SchoolYearPicker
           schoolYears={grades?.school_years ?? []}
           selectedId={grades?.school_year?.id ?? null}

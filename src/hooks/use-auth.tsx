@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type PropsWithChildren 
 
 import { ApiError, configureSessionHandlers, setAuthToken } from '@/api/client';
 import { changePassword as changeMobilePassword, fetchMe, loginMobileUser, logoutMobileUser } from '@/api/mobile-auth';
+import { unregisterDevicePushToken } from '@/hooks/use-push-notifications';
 import type { ApiUser, MobileRole, SessionBody } from '@/types/auth';
 
 const TOKEN_STORAGE_KEY = 'mis.auth-token';
@@ -107,6 +108,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   async function signOut() {
     // logout must always succeed locally, even when the token is already revoked or the network is down
+    await unregisterDevicePushToken();
     await logoutMobileUser().catch(() => undefined);
     await clearStoredSession();
     setSession(null);

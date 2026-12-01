@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppearanceSelector } from '@/components/appearance-selector';
 import { DetailRow } from '@/components/detail-row';
+import { NotificationBell } from '@/components/notification-bell';
 import { ParentProfileBlock } from '@/components/parent-profile-block';
 import { StatusMessage } from '@/components/status-message';
 import { ThemedText } from '@/components/themed-text';
@@ -17,6 +18,7 @@ import { SecondaryButton } from '@/components/ui/secondary-button';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useAuth } from '@/hooks/use-auth';
+import { useNotifications } from '@/hooks/use-notifications';
 import { useProfile } from '@/hooks/use-profile';
 import type { MobileStudent } from '@/types/auth';
 
@@ -31,6 +33,7 @@ function formatStudentName(student: MobileStudent): string {
 export default function ProfileScreen() {
   const { student, user, linkedChildren, errorMessage, isLoading, reload } = useProfile();
   const { signOut } = useAuth();
+  const { unreadCount } = useNotifications();
   const { preference, saveErrorMessage, setPreference } = useAppearance();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -64,7 +67,10 @@ export default function ProfileScreen() {
           <ScreenHeader
             title="Profile"
             trailing={
-              student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null
+              <>
+                {student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null}
+                <NotificationBell unreadCount={unreadCount} onPress={() => router.push('/notifications')} />
+              </>
             }
           />
           {renderProfileBody()}
