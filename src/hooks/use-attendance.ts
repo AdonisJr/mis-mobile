@@ -18,7 +18,7 @@ function shiftMonth(month: string, offset: number): string {
   return `${shiftedYear}-${shiftedMonth}`;
 }
 
-export function useAttendance(studentId: number | null) {
+export function useAttendance(studentId: number | null, targetMonth: string | null = null) {
   const [attendance, setAttendance] = useState<AttendanceMonthResponse | null>(null);
   const [currentMonth, setCurrentMonth] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -33,9 +33,15 @@ export function useAttendance(studentId: number | null) {
       try {
         const monthResponse = await fetchAttendanceMonth(studentId, loadRequest.month);
         if (isCancelled) return;
+        const isDefaultLoad = loadRequest.month === null;
+        if (isDefaultLoad) setCurrentMonth(monthResponse.month);
+        if (isDefaultLoad && targetMonth !== null && targetMonth < monthResponse.month) {
+          // keeps the spinner up while the earlier notification month loads
+          setLoadRequest((current) => ({ month: targetMonth, sequence: current.sequence + 1 }));
+          return;
+        }
         setAttendance(monthResponse);
         setErrorMessage(null);
-        if (loadRequest.month === null) setCurrentMonth(monthResponse.month);
       } catch (error) {
         if (isCancelled) return;
         setErrorMessage(readErrorMessage(error, ATTENDANCE_LOAD_FAILED_MESSAGE));
@@ -48,7 +54,7 @@ export function useAttendance(studentId: number | null) {
     return () => {
       isCancelled = true;
     };
-  }, [loadRequest, studentId]);
+  }, [loadRequest, studentId, targetMonth]);
 
   const selectedMonth = loadRequest.month ?? attendance?.month ?? null;
   const canSelectNextMonth =

@@ -3,7 +3,7 @@ import { SymbolView, type AndroidSymbol, type SFSymbol } from 'expo-symbols';
 import type { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type AppIconName = 'home' | 'grades' | 'attendance' | 'profile' | 'previous' | 'next';
+export type AppIconName = 'home' | 'grades' | 'attendance' | 'profile' | 'previous' | 'next' | 'notifications';
 
 type AppIconSymbol = { ios: SFSymbol; android: AndroidSymbol; web: AndroidSymbol };
 
@@ -16,6 +16,7 @@ const APP_ICON_SYMBOLS: Record<AppIconName, AppIconSymbol> = {
   profile: { ios: 'person.crop.circle', android: 'person', web: 'person' },
   previous: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
   next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  notifications: { ios: 'bell.fill', android: 'notifications', web: 'notifications' },
 };
 
 export type AppIconProps = { name: AppIconName; color: ThemeColor; size?: number };

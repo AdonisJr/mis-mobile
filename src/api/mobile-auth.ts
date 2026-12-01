@@ -6,11 +6,14 @@ import type { LoginResponse, MeResponse } from '@/types/auth';
 const MOBILE_PATH = '/mis/mobile';
 const DEVICE_NAME_FALLBACK = 'mis-mobile';
 
+export function readDeviceName(): string {
+  return Device.modelName ?? DEVICE_NAME_FALLBACK;
+}
+
 export function loginMobileUser(username: string, password: string): Promise<LoginResponse> {
-  const deviceName = Device.modelName ?? DEVICE_NAME_FALLBACK;
   return requestJson<LoginResponse>(`${MOBILE_PATH}/login`, {
     method: 'POST',
-    body: JSON.stringify({ username, password, device_name: deviceName }),
+    body: JSON.stringify({ username, password, device_name: readDeviceName() }),
   });
 }
 
