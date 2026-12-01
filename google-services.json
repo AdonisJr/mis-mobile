@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "350569829653",
+    "project_id": "talaanix",
+    "storage_bucket": "talaanix.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350569829653:android:77e78a000d4a42235f451c",
+        "android_client_info": {
+          "package_name": "com.talaanix.mismobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHQSNc4cHPxXzr0HcEjodNM5Q_d-TY0KA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
