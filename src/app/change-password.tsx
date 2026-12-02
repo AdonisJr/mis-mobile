@@ -64,7 +64,7 @@ export default function ChangePasswordScreen() {
       <SafeAreaView style={styles.safeArea}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-            <ThemedText type="subtitle">Change password</ThemedText>
+            <ThemedText type="title">Change password</ThemedText>
             {mustChangePassword ? (
               <ThemedText themeColor="textSecondary">
                 You must change your temporary password before continuing.
@@ -75,6 +75,8 @@ export default function ChangePasswordScreen() {
                 label="Current password"
                 value={currentPassword}
                 onChangeText={setCurrentPassword}
+                icon="lock"
+                canTogglePassword
                 secureTextEntry
                 autoCapitalize="none"
               />
@@ -82,6 +84,8 @@ export default function ChangePasswordScreen() {
                 label="New password"
                 value={newPassword}
                 onChangeText={setNewPassword}
+                icon="lock"
+                canTogglePassword
                 secureTextEntry
                 autoCapitalize="none"
               />
@@ -89,6 +93,8 @@ export default function ChangePasswordScreen() {
                 label="Confirm new password"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
+                icon="lock"
+                canTogglePassword
                 secureTextEntry
                 autoCapitalize="none"
               />

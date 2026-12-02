@@ -7,16 +7,18 @@ import { Spacing } from '@/constants/theme';
 export type ScreenHeaderProps = {
   title: string;
   subtitle?: string;
+  leading?: ReactNode;
   trailing?: ReactNode;
   children?: ReactNode;
 };
 
-export function ScreenHeader({ title, subtitle, trailing, children }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, leading, trailing, children }: ScreenHeaderProps) {
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
+        {leading}
         <View style={styles.titleColumn}>
-          <ThemedText type="subtitle" accessibilityRole="header">
+          <ThemedText type="title" accessibilityRole="header">
             {title}
           </ThemedText>
           {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}

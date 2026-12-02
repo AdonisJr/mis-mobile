@@ -3,12 +3,14 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { countRecordedDays } from '@/components/attendance-summary-block';
+import { HeroCard } from '@/components/hero-card';
 import { HomeGradesCard } from '@/components/home-grades-card';
 import { HomeMonthCard } from '@/components/home-month-card';
 import { ChildSelectionStatus } from '@/components/child-selection-status';
 import { ChildSwitcher } from '@/components/child-switcher';
 import { HomeTodayCard } from '@/components/home-today-card';
 import { NotificationBell } from '@/components/notification-bell';
+import { SchoolEmblem } from '@/components/school-emblem';
 import { StatusMessage } from '@/components/status-message';
 import { ThemedView } from '@/components/themed-view';
 import { Avatar } from '@/components/ui/avatar';
@@ -25,7 +27,9 @@ import type { MobileChild } from '@/types/children';
 
 const HOME_EMPTY_MESSAGE = 'Nothing to show yet. Attendance and grades will appear here.';
 const HOME_GREETING_FALLBACK = 'Hi there';
-const HOME_SUBTITLE = 'Here is your day at school.';
+const HOME_HEADER_TITLE = 'SRPHS';
+const HOME_EMBLEM_SIZE = 40;
+const HOME_SUBTITLE ='Here is your day at school.';
 // a non-breaking space keeps the greeting line at its final height while the profile loads
 const HOME_GREETING_PLACEHOLDER = '\u00a0';
 
@@ -117,14 +121,18 @@ function HomeContent({ profile }: { profile: ProfileState }) {
         />
       }>
       <ScreenHeader
-        title={profile.isLoading ? HOME_GREETING_PLACEHOLDER : formatGreeting(student, user)}
-        subtitle={formatHomeSubtitle(childSelection.selectedChild)}
+        title={HOME_HEADER_TITLE}
+        leading={<SchoolEmblem size={HOME_EMBLEM_SIZE} color="accent" />}
         trailing={
           <>
             {student ? <Avatar firstName={student.first_name} lastName={student.last_name} /> : null}
             <NotificationBell unreadCount={unreadCount} onPress={() => router.push('/notifications')} />
           </>
         }
+      />
+      <HeroCard
+        title={profile.isLoading ? HOME_GREETING_PLACEHOLDER : formatGreeting(student, user)}
+        subtitle={formatHomeSubtitle(childSelection.selectedChild)}
       />
       {renderHomeBody()}
     </ScrollView>

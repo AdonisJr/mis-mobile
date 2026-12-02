@@ -1,3 +1,6 @@
+import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
+import { PlusJakartaSans_500Medium, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -13,6 +16,13 @@ SplashScreen.preventAutoHideAsync();
 
 const SIGNED_IN_SCOPE = 'signed-in';
 const SIGNED_OUT_SCOPE = 'signed-out';
+
+const BRAND_FONTS = {
+  Fraunces_600SemiBold,
+  Fraunces_700Bold,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_700Bold,
+};
 
 const NAVIGATION_THEMES = {
   light: {
@@ -63,6 +73,10 @@ function ThemedRoot() {
 }
 
 export default function RootLayout() {
+  const [hasLoadedFonts, fontLoadError] = useFonts(BRAND_FONTS);
+  // the native splash stays up until AnimatedSplashOverlay mounts; a font error falls back to system fonts instead of holding the splash
+  if (!hasLoadedFonts && !fontLoadError) return null;
+
   return (
     <AppearanceProvider>
       <ThemedRoot />
