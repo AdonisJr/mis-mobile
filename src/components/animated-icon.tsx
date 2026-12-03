@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { SplashBackground } from '@/constants/theme';
 
 const DURATION = 600;
+const SPLASH_ICON_SIZE = 120;
 
 export function AnimatedSplashOverlay() {
   const [animate, setAnimate] = useState(false);
@@ -34,7 +35,7 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const image = <Image style={styles.image} source={require('@/assets/images/splash-icon.png')} />;
 
   return animate ? (
     <Animated.View
@@ -62,8 +63,8 @@ export function AnimatedSplashOverlay() {
 
 const styles = StyleSheet.create({
   image: {
-    width: 76,
-    height: 71,
+    width: SPLASH_ICON_SIZE,
+    height: SPLASH_ICON_SIZE,
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,

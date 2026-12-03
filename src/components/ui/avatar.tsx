@@ -4,6 +4,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+const AVATAR_RING_WIDTH = 2;
+
 export type AvatarProps = { firstName: string; lastName: string; size?: number };
 
 function getInitials(firstName: string, lastName: string): string {
@@ -17,7 +19,10 @@ export function Avatar({ firstName, lastName, size = TouchTarget }: AvatarProps)
     <View
       accessibilityRole="image"
       accessibilityLabel={`${firstName} ${lastName}`}
-      style={[styles.circle, { width: size, height: size, backgroundColor: theme.accent }]}>
+      style={[
+        styles.circle,
+        { width: size, height: size, backgroundColor: theme.accent, borderColor: theme.gold },
+      ]}>
       <ThemedText type="smallBold" themeColor="onAccent">
         {getInitials(firstName, lastName)}
       </ThemedText>
@@ -28,6 +33,7 @@ export function Avatar({ firstName, lastName, size = TouchTarget }: AvatarProps)
 const styles = StyleSheet.create({
   circle: {
     borderRadius: Radius.pill,
+    borderWidth: AVATAR_RING_WIDTH,
     alignItems: 'center',
     justifyContent: 'center',
   },

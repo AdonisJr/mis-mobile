@@ -10,6 +10,7 @@ import type { Ref } from 'react';
 import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PlaidBand } from '@/components/plaid-band';
 import { AppIcon, type AppIconName } from '@/components/ui/app-icon';
 import {
   MaxContentWidth,
@@ -19,6 +20,8 @@ import {
   TabBarItemSize,
 } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+const TAB_PLAID_HEIGHT = 3;
 
 export default function AppTabs() {
   return (
@@ -58,8 +61,8 @@ function TabIconButton({ icon, label, isFocused, ref, ...props }: TabIconButtonP
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       accessibilityLabel={label}
-      style={[styles.item, { backgroundColor: isFocused ? theme.accent : 'transparent' }]}>
-      <AppIcon name={icon} color={isFocused ? 'onAccent' : 'tabBarIcon'} />
+      style={[styles.item, { backgroundColor: isFocused ? theme.goldSoft : 'transparent' }]}>
+      <AppIcon name={icon} color={isFocused ? 'onGoldSoft' : 'tabBarIcon'} />
     </Pressable>
   );
 }
@@ -74,7 +77,12 @@ function FloatingTabList(props: TabListProps) {
       accessibilityRole="tablist"
       pointerEvents="box-none"
       style={[styles.row, { bottom: insets.bottom + Spacing.three }]}>
-      <View style={[styles.pill, { backgroundColor: theme.tabBar }]}>{props.children}</View>
+      <View style={[styles.pill, { backgroundColor: theme.tabBar }]}>
+        <View style={styles.plaidInset}>
+          <PlaidBand height={TAB_PLAID_HEIGHT} />
+        </View>
+        {props.children}
+      </View>
     </View>
   );
 }
@@ -98,6 +106,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
+    overflow: 'hidden',
+  },
+  plaidInset: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   item: {
     width: TabBarItemSize,

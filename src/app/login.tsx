@@ -1,17 +1,32 @@
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, StyleSheet } from 'react-native';
 
 import { readErrorMessage } from '@/api/client';
+import { ErrorPanel } from '@/components/error-panel';
+import { LoginHero } from '@/components/login-hero';
+import { LoginSheet } from '@/components/login-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Card } from '@/components/ui/card';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextField } from '@/components/ui/text-field';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 
 const LOGIN_FAILED_MESSAGE = 'Could not log in. Check your connection and try again.';
+const MORNING_GREETING = 'Magandang umaga!';
+const AFTERNOON_GREETING = 'Magandang hapon!';
+const EVENING_GREETING = 'Magandang gabi!';
+const AFTERNOON_START_HOUR = 12;
+const EVENING_START_HOUR = 18;
+const LOGIN_SUBLINE = 'Log in with your LRN or mobile number.';
+const REGISTRAR_FOOTER = "Forgot your password? Ask the registrar's office.";
+
+function formatFilipinoGreeting(date: Date): string {
+  const hour = date.getHours();
+  if (hour < AFTERNOON_START_HOUR) return MORNING_GREETING;
+  if (hour < EVENING_START_HOUR) return AFTERNOON_GREETING;
+  return EVENING_GREETING;
+}
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -36,42 +51,45 @@ export default function LoginScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.form}>
-          <ThemedText type="title">MIS</ThemedText>
-          <Card>
-            <TextField
-              label="LRN or mobile number"
-              value={username}
-              onChangeText={setUsername}
-              keyboardType="number-pad"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            <TextField
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {errorMessage ? (
-              <ThemedText type="small" themeColor="danger">
-                {errorMessage}
-              </ThemedText>
-            ) : null}
-            <PrimaryButton
-              label="Log in"
-              onPress={submitLogin}
-              isDisabled={isIncomplete}
-              isLoading={isSubmitting}
-            />
-          </Card>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+      <StatusBar style="light" />
+      <KeyboardAvoidingView behavior="padding" style={styles.container}>
+        <LoginHero />
+        <LoginSheet>
+          <ThemedText type="title" accessibilityRole="header">
+            {formatFilipinoGreeting(new Date())}
+          </ThemedText>
+          <ThemedText themeColor="textSecondary">{LOGIN_SUBLINE}</ThemedText>
+          <TextField
+            label="LRN or mobile number"
+            icon="account"
+            value={username}
+            onChangeText={setUsername}
+            keyboardType="number-pad"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <TextField
+            label="Password"
+            icon="lock"
+            canTogglePassword
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {errorMessage ? <ErrorPanel message={errorMessage} /> : null}
+          <PrimaryButton
+            label="Log in"
+            onPress={submitLogin}
+            isDisabled={isIncomplete}
+            isLoading={isSubmitting}
+          />
+          <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
+            {REGISTRAR_FOOTER}
+          </ThemedText>
+        </LoginSheet>
+      </KeyboardAvoidingView>
     </ThemedView>
   );
 }
@@ -79,16 +97,8 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
   },
-  safeArea: {
-    flex: 1,
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    paddingHorizontal: Spacing.four,
-    justifyContent: 'center',
-  },
-  form: {
-    gap: Spacing.three,
+  footer: {
+    textAlign: 'center',
   },
 });

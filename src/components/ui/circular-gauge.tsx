@@ -11,6 +11,51 @@ const GAUGE_TICK_WIDTH = 4;
 const GAUGE_RADIUS = (GAUGE_SIZE - GAUGE_TICK_LENGTH) / 2;
 const DEGREES_PER_TICK = 360 / GAUGE_TICK_COUNT;
 const MAX_FONT_SIZE_MULTIPLIER = 1.2;
+const HEX_RED_START = 1;
+const HEX_GREEN_START = 3;
+const HEX_BLUE_START = 5;
+const HEX_CHANNEL_LENGTH = 2;
+const HEX_RADIX = 16;
+
+type Rgb = [number, number, number];
+type GaugePalette = Pick<ReturnType<typeof useTheme>, 'graphic' | 'gold'>;
+
+function parseHexChannel(hex: string, start: number): number {
+  return parseInt(hex.slice(start, start + HEX_CHANNEL_LENGTH), HEX_RADIX);
+}
+
+function parseHexRgb(hex: string): Rgb {
+  return [
+    parseHexChannel(hex, HEX_RED_START),
+    parseHexChannel(hex, HEX_GREEN_START),
+    parseHexChannel(hex, HEX_BLUE_START),
+  ];
+}
+
+function subtractRgb(end: Rgb, start: Rgb): Rgb {
+  return [end[0] - start[0], end[1] - start[1], end[2] - start[2]];
+}
+
+function scaleRgb(rgb: Rgb, factor: number): Rgb {
+  return [rgb[0] * factor, rgb[1] * factor, rgb[2] * factor];
+}
+
+function addRgb(base: Rgb, offset: Rgb): Rgb {
+  return [base[0] + offset[0], base[1] + offset[1], base[2] + offset[2]];
+}
+
+function formatRgb(rgb: Rgb): string {
+  return `rgb(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])})`;
+}
+
+function buildArcColors(filledTicks: number, palette: GaugePalette): string[] {
+  const startRgb = parseHexRgb(palette.graphic);
+  const spanRgb = subtractRgb(parseHexRgb(palette.gold), startRgb);
+  return Array.from({ length: filledTicks }, (_, index) => {
+    const ratio = index / Math.max(filledTicks - 1, 1);
+    return formatRgb(addRgb(startRgb, scaleRgb(spanRgb, ratio)));
+  });
+}
 
 export type CircularGaugeProps = { percent: number; caption: string };
 
@@ -19,6 +64,7 @@ export function CircularGauge({ percent, caption }: CircularGaugeProps) {
   const clampedPercent = Math.round(Math.min(Math.max(percent, 0), 100));
   // floor so the ring is full only at 100%
   const filledTicks = Math.floor((clampedPercent / 100) * GAUGE_TICK_COUNT);
+  const arcColors = buildArcColors(filledTicks, theme);
 
   return (
     <View
@@ -32,7 +78,7 @@ export function CircularGauge({ percent, caption }: CircularGaugeProps) {
           style={[
             styles.tick,
             {
-              backgroundColor: index < filledTicks ? theme.graphic : theme.track,
+              backgroundColor: index < filledTicks ? arcColors[index] : theme.track,
               transform: [
                 { rotate: `${index * DEGREES_PER_TICK}deg` },
                 { translateY: -GAUGE_RADIUS },
@@ -42,7 +88,7 @@ export function CircularGauge({ percent, caption }: CircularGaugeProps) {
         />
       ))}
       <View style={styles.centre}>
-        <ThemedText maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.value}>
+        <ThemedText type="stat" maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.value}>
           {`${clampedPercent}%`}
         </ThemedText>
         <ThemedText
@@ -81,6 +127,5 @@ const styles = StyleSheet.create({
   value: {
     fontSize: GaugeValueFont.fontSize,
     lineHeight: GaugeValueFont.lineHeight,
-    fontWeight: 700,
   },
 });
